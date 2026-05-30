@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中学化学实验室安全管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .danger-level-1 {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .danger-level-2 {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .danger-level-3 {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .warning-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: white;
+        }
+
+        .warning-high {
+            background: #e74c3c;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px 0;
+        }
+
+        .form-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .history-detail {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px 0;
+        }
+
+        .stock-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .stock-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex: 1;
+            margin: 0 10px;
+            text-align: center;
+        }
+
+        .stock-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stock-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>中学化学实验室安全管理系统</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('chemicals')">化学品档案</button>
+            <button class="tab-btn" onclick="showTab('usage')">使用记录</button>
+            <button class="tab-btn" onclick="showTab('warning')">库存预警</button>
+            <button class="tab-btn" onclick="showTab('history')">使用历史</button>
+        </div>
+
+        <div id="chemicals" class="tab-content active">
+            <div class="form-section">
+                <h3>添加化学品</h3>
+                <form id="chemical-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>化学品名称</label>
+                            <input type="text" id="chem-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>CAS号</label>
+                            <input type="text" id="chem-cas">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>危险等级</label>
+                            <select id="chem-danger" required>
+                                <option value="一级">一级</option>
+                                <option value="二级">二级</option>
+                                <option value="三级">三级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>存储区域</label>
+                            <input type="text" id="chem-storage">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>当前库存(克)</label>
+                            <input type="number" id="chem-stock" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>警戒库存(克)</label>
+                            <input type="number" id="chem-warning" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加化学品</button>
+                </form>
+            </div>
+
+            <h3>化学品列表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>名称</th>
+                        <th>CAS号</th>
+                        <th>危险等级</th>
+                        <th>存储区域</th>
+                        <th>当前库存</th>
+                        <th>警戒库存</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="chemical-list"></tbody>
+            </table>
+        </div>
+
+        <div id="usage" class="tab-content">
+            <div class="form-section">
+                <h3>添加使用记录</h3>
+                <form id="usage-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>化学品</label>
+                            <select id="usage-chemical" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>使用日期</label>
+                            <input type="date" id="usage-date" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>使用量(克)</label>
+                            <input type="number" id="usage-amount" step="1" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>使用人</label>
+                            <input type="text" id="usage-user" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>实验名称</label>
+                        <input type="text" id="usage-exp">
+                    </div>
+                    <div class="form-group">
+                        <label>用途</label>
+                        <textarea id="usage-purpose" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">记录使用</button>
+                </form>
+            </div>
+
+            <h3>使用记录列表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>化学品</th>
+                        <th>使用日期</th>
+                        <th>使用量</th>
+                        <th>使用人</th>
+                        <th>实验名称</th>
+                        <th>用途</th>
+                    </tr>
+                </thead>
+                <tbody id="usage-list"></tbody>
+            </table>
+        </div>
+
+        <div id="warning" class="tab-content">
+            <h3>库存预警</h3>
+            <div id="warning-list"></div>
+        </div>
+
+        <div id="history" class="tab-content">
+            <div class="form-section">
+                <div class="form-group">
+                    <label>选择化学品</label>
+                    <select id="history-chemical" onchange="showHistory()"></select>
+                </div>
+            </div>
+            <div id="history-detail" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>编辑化学品</h3>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>化学品名称</label>
+                        <input type="text" id="edit-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CAS号</label>
+                        <input type="text" id="edit-cas">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>危险等级</label>
+                        <select id="edit-danger" required>
+                            <option value="一级">一级</option>
+                            <option value="二级">二级</option>
+                            <option value="三级">三级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>存储区域</label>
+                        <input type="text" id="edit-storage">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>当前库存(克)</label>
+                        <input type="number" id="edit-stock" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>警戒库存(克)</label>
+                        <input type="number" id="edit-warning" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">保存修改</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            if (tabName === 'chemicals') loadChemicals();
+            if (tabName === 'usage') loadUsageRecords();
+            if (tabName === 'warning') loadWarnings();
+            if (tabName === 'history') loadHistorySelect();
+        }
+
+        async function loadChemicals() {
+            const res = await fetch(API_BASE + '/api/chemicals');
+            const data = await res.json();
+            const tbody = document.getElementById('chemical-list');
+            tbody.innerHTML = '';
+            
+            data.chemicals.forEach(chem => {
+                const dangerClass = chem.danger_level === '一级' ? 'danger-level-1' : 
+                                   chem.danger_level === '二级' ? 'danger-level-2' : 'danger-level-3';
+                const isLow = chem.current_stock <= chem.warning_stock;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${chem.name}</td>
+                        <td>${chem.cas_no || '-'}</td>
+                        <td class="${dangerClass}">${chem.danger_level}</td>
+                        <td>${chem.storage_area || '-'}</td>
+                        <td style="color: ${isLow ? '#e74c3c' : '#333'}; font-weight: ${isLow ? 'bold' : 'normal'}">${chem.current_stock}g</td>
+                        <td>${chem.warning_stock}g</td>
+                        <td>
+                            <button class="btn btn-info" onclick="editChemical(${chem.id})">编辑</button>
+                            <button class="btn btn-danger" onclick="deleteChemical(${chem.id})">删除</button>
+                            <button class="btn btn-warning" onclick="viewHistory(${chem.id})">历史</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const select = document.getElementById('usage-chemical');
+            select.innerHTML = '<option value="">请选择化学品</option>';
+            data.chemicals.forEach(chem => {
+                select.innerHTML += `<option value="${chem.id}">${chem.name} (库存: ${chem.current_stock}g)</option>`;
+            });
+        }
+
+        async function loadUsageRecords() {
+            const res = await fetch(API_BASE + '/api/usage-records');
+            const data = await res.json();
+            const tbody = document.getElementById('usage-list');
+            tbody.innerHTML = '';
+            
+            data.records.forEach(record => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${record.chemical_name}</td>
+                        <td>${record.use_date}</td>
+                        <td>${record.amount}g</td>
+                        <td>${record.user_name || '-'}</td>
+                        <td>${record.experiment_name || '-'}</td>
+                        <td>${record.purpose || '-'}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function loadWarnings() {
+            const res = await fetch(API_BASE + '/api/chemicals/warning');
+            const data = await res.json();
+            const container = document.getElementById('warning-list');
+            
+            if (data.warning_chemicals.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">所有化学品库存均在安全范围内！</div>';
+                return;
+            }
+
+            let html = '<div class="alert alert-warning">以下化学品库存低于警戒值，请及时补充！</div>';
+            html += '<table><thead><tr><th>名称</th><th>危险等级</th><th>当前库存</th><th>警戒库存</th><th>差额</th></tr></thead><tbody>';
+            
+            data.warning_chemicals.forEach(chem => {
+                const diff = chem.warning_stock - chem.current_stock;
+                const dangerClass = chem.danger_level === '一级' ? 'danger-level-1' : 
+                                   chem.danger_level === '二级' ? 'danger-level-2' : 'danger-level-3';
+                html += `
+                    <tr>
+                        <td>${chem.name}</td>
+                        <td class="${dangerClass}">${chem.danger_level}</td>
+                        <td style="color: #e74c3c; font-weight: bold;">${chem.current_stock}g</td>
+                        <td>${chem.warning_stock}g</td>
+                        <td style="color: #e74c3c;">${diff}g</td>
+                    </tr>
+                `;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function loadHistorySelect() {
+            const res = await fetch(API_BASE + '/api/chemicals');
+            const data = await res.json();
+            const select = document.getElementById('history-chemical');
+            select.innerHTML = '<option value="">请选择化学品</option>';
+            data.chemicals.forEach(chem => {
+                select.innerHTML += `<option value="${chem.id}">${chem.name}</option>`;
+            });
+        }
+
+        async function showHistory() {
+            const id = document.getElementById('history-chemical').value;
+            if (!id) {
+                document.getElementById('history-detail').style.display = 'none';
+                return;
+            }
+
+            const res = await fetch(API_BASE + `/api/chemicals/history?id=${id}`);
+            const data = await res.json();
+            const container = document.getElementById('history-detail');
+            container.style.display = 'block';
+
+            let html = '<div class="history-detail">';
+            html += `<h3>${data.chemical.name} - 库存与使用历史</h3>`;
+            html += '<div class="stock-info">';
+            html += `<div class="stock-card"><div class="stock-value">${data.chemical.current_stock}g</div><div class="stock-label">当前库存</div></div>';
+            html += `<div class="stock-card"><div class="stock-value">${data.chemical.warning_stock}g</div><div class="stock-label">警戒库存</div></div>';
+            html += `<div class="stock-card"><div class="stock-value">${data.records.length}</div><div class="stock-label">使用次数</div></div>';
+            html += '</div>';
+
+            if (data.records.length === 0) {
+                html += '<p>暂无使用记录</p>';
+            } else {
+                html += '<table><thead><tr><th>使用日期</th><th>使用量</th><th>使用人</th><th>实验名称</th><th>用途</th></tr></thead><tbody>';
+                data.records.forEach(record => {
+                    html += `
+                        <tr>
+                            <td>${record.use_date}</td>
+                            <td>${record.amount}g</td>
+                            <td>${record.user_name || '-'}</td>
+                            <td>${record.experiment_name || '-'}</td>
+                            <td>${record.purpose || '-'}</td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        document.getElementById('chemical-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const chemData = {
+                name: document.getElementById('chem-name').value,
+                cas_no: document.getElementById('chem-cas').value,
+                danger_level: document.getElementById('chem-danger').value,
+                storage_area: document.getElementById('chem-storage').value,
+                current_stock: document.getElementById('chem-stock').value,
+                warning_stock: document.getElementById('chem-warning').value
+            };
+
+            await fetch(API_BASE + '/api/chemicals', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(chemData)
+            });
+
+            e.target.reset();
+            loadChemicals();
+        });
+
+        document.getElementById('usage-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amountInput = document.getElementById('usage-amount');
+            const amountVal = parseInt(amountInput.value, 10);
+            if (!Number.isInteger(amountVal) || amountVal <= 0) {
+                alert('使用量必须为正整数');
+                return;
+            }
+            const usageData = {
+                chemical_id: document.getElementById('usage-chemical').value,
+                use_date: document.getElementById('usage-date').value,
+                amount: amountVal,
+                purpose: document.getElementById('usage-purpose').value,
+                user_name: document.getElementById('usage-user').value,
+                experiment_name: document.getElementById('usage-exp').value
+            };
+
+            const res = await fetch(API_BASE + '/api/usage-records', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(usageData)
+            });
+
+            const result = await res.json();
+            if (!res.ok) {
+                alert(result.error || '操作失败');
+                return;
+            }
+
+            e.target.reset();
+            document.getElementById('usage-date').valueAsDate = new Date();
+            loadUsageRecords();
+            loadChemicals();
+        });
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const chemData = {
+                name: document.getElementById('edit-name').value,
+                cas_no: document.getElementById('edit-cas').value,
+                danger_level: document.getElementById('edit-danger').value,
+                storage_area: document.getElementById('edit-storage').value,
+                current_stock: document.getElementById('edit-stock').value,
+                warning_stock: document.getElementById('edit-warning').value
+            };
+
+            await fetch(API_BASE + `/api/chemicals/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(chemData)
+            });
+
+            closeModal();
+            loadChemicals();
+        });
+
+        async function editChemical(id) {
+            const res = await fetch(API_BASE + '/api/chemicals');
+            const data = await res.json();
+            const chem = data.chemicals.find(c => c.id === id);
+
+            document.getElementById('edit-id').value = chem.id;
+            document.getElementById('edit-name').value = chem.name;
+            document.getElementById('edit-cas').value = chem.cas_no;
+            document.getElementById('edit-danger').value = chem.danger_level;
+            document.getElementById('edit-storage').value = chem.storage_area;
+            document.getElementById('edit-stock').value = chem.current_stock;
+            document.getElementById('edit-warning').value = chem.warning_stock;
+
+            document.getElementById('edit-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('edit-modal').style.display = 'none';
+        }
+
+        async function deleteChemical(id) {
+            if (confirm('确定要删除这个化学品吗？')) {
+                await fetch(API_BASE + `/api/chemicals/${id}`, { method: 'DELETE' });
+                loadChemicals();
+            }
+        }
+
+        function viewHistory(id) {
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                if (idx === 3) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('history').classList.add('active');
+            loadHistorySelect().then(() => {
+                document.getElementById('history-chemical').value = id;
+                showHistory();
+            });
+        }
+
+        document.getElementById('usage-date').valueAsDate = new Date();
+
+        loadChemicals();
+    </script>
+</body>
+</html>
